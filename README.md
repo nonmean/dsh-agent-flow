@@ -1,0 +1,35 @@
+# Agent flow
+
+A DeepSeek Harness bundle with two right-sidebar tabs for one conversation's agents: an **Agent flow** overview and a **detailed flow map**.
+
+## Use
+
+Open the overview from any of these places:
+
+- the agent-flow button in the session header utilities (to the right of the conversation title);
+- the right sidebar guide, or its **More tools** menu;
+- the add control in the right sidebar tab strip, which opens the guide.
+
+The overview lists the main agent above its subagent tree. Each subagent row shows the task it was created for, its agent name, mode, status, active duration, and token usage.
+
+- **Choose an agent row** to redirect the pane to the **flow map**, focused on that agent. The map draws the connected tree with larger cards, each showing the full task, status, mode, duration, tokens, and how many subagents it has.
+- The jump control at the end of a row opens that subagent's conversation in a separate right-sidebar pane instead, so the flow stays beside it.
+- The overview's map button opens the flow map without choosing an agent.
+- In the map, **Open conversation** on a card opens that agent's conversation in a separate pane, and the back control returns to the overview.
+
+The header of either tab shows how many subagents the flow has and how many are running. The refresh control re-reads every agent's session projections.
+
+Design notes, including data sources, navigation, and states, live in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Data and limits
+
+Both tabs read only client-side session state that the browser has already loaded: the parent catalog of direct subagents, their turn timing, their token usage, the live session status table, and the session list. They issue no model request and store no state of their own.
+
+- A subagent's task text is the durable creation label recorded by the delegation tool; when a child was created without one, its session title is shown instead.
+- External subagent tasks have no local conversation: their cards are not selectable destinations for a conversation and offer no **Open conversation** control.
+- Subagents are discovered from the sessions this browser has seen. A child that was never loaded appears after the first refresh of its parent catalog.
+- The tabs belong to one conversation. Navigating the main conversation to another session shows that session's own sidebar layout.
+
+## Requirements
+
+DeepSeek Harness 0.3.0-rc.1 (declared in `engines.dsh`). The bundle depends only on the built-in web client (sessions, slots, locale, right sidebar); the optional open-beside action uses the built-in subagent chat tab when it is present.

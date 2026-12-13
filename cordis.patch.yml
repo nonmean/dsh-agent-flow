@@ -1,0 +1,3 @@
+- insert:
+    - id: agent-flow
+      name: '@local/agent-flow'

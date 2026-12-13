@@ -1,0 +1,1 @@
+![Agent flow tab beside a conversation, showing the main agent and two subagents with their tasks, status, duration, and token usage](preview.svg)

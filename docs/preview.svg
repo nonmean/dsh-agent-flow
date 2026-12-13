@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Agent flow tab beside a conversation, listing a main agent and two subagents">
+  <rect x="20" y="30" width="380" height="240" rx="14" fill="#F2F5FA"/>
+  <rect x="40" y="52" width="250" height="10" rx="5" fill="#D5DDEA"/>
+  <rect x="40" y="72" width="330" height="8" rx="4" fill="#E2E8F2"/>
+  <rect x="40" y="88" width="300" height="8" rx="4" fill="#E2E8F2"/>
+  <rect x="62" y="118" width="300" height="58" rx="10" fill="#E7EDF7"/>
+  <rect x="78" y="134" width="210" height="8" rx="4" fill="#CBD6E6"/>
+  <rect x="78" y="150" width="168" height="8" rx="4" fill="#D6DEEB"/>
+  <rect x="40" y="196" width="330" height="48" rx="12" fill="#FFFFFF" stroke="#D7DEEA" stroke-width="1"/>
+  <rect x="56" y="214" width="150" height="8" rx="4" fill="#DDE4EF"/>
+  <circle cx="344" cy="220" r="10" fill="#2B6CF6"/>
+  <rect x="410" y="30" width="210" height="240" rx="14" fill="#FFFFFF" stroke="#D7DEEA" stroke-width="1"/>
+  <rect x="428" y="46" width="86" height="8" rx="4" fill="#C9D3E2"/>
+  <circle cx="596" cy="50" r="7" fill="#EDF1F7"/>
+  <rect x="424" y="68" width="182" height="56" rx="10" fill="#EEF3FF" stroke="#C9D9FB" stroke-width="1"/>
+  <rect x="438" y="80" width="52" height="7" rx="3.5" fill="#8FAEF3"/>
+  <rect x="438" y="94" width="140" height="9" rx="4.5" fill="#33507F"/>
+  <rect x="438" y="109" width="96" height="7" rx="3.5" fill="#8FAEF3"/>
+  <path d="M438 138v-4M438 134v58" fill="none" stroke="#D7DEEA" stroke-width="1.2"/>
+  <rect x="424" y="140" width="182" height="50" rx="9" fill="#F8FAFD"/>
+  <circle cx="440" cy="158" r="4.5" fill="#2FA36B"/>
+  <rect x="454" y="152" width="62" height="8" rx="4" fill="#4B5C74"/>
+  <rect x="522" y="153" width="34" height="7" rx="3.5" fill="#AEB9C9"/>
+  <rect x="454" y="168" width="118" height="7" rx="3.5" fill="#C3CDDB"/>
+  <rect x="424" y="198" width="182" height="50" rx="9" fill="#F8FAFD"/>
+  <circle cx="440" cy="216" r="4.5" fill="#2B6CF6"/>
+  <rect x="454" y="210" width="54" height="8" rx="4" fill="#4B5C74"/>
+  <rect x="514" y="211" width="40" height="7" rx="3.5" fill="#AEB9C9"/>
+  <rect x="454" y="226" width="104" height="7" rx="3.5" fill="#C3CDDB"/>
+  <path d="M60 286h520" stroke="#D7DEEA" stroke-width="1" stroke-dasharray="4 6"/>
+</svg>
