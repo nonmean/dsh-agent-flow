@@ -12,7 +12,7 @@ Open the overview from any of these places:
 
 The overview lists the main agent above its subagent tree. Each subagent row shows the task it was created for, its agent name, mode, status, active duration, and token usage.
 
-- **Choose an agent row** to redirect the pane to the **flow map**, focused on that agent. The map draws the connected tree with larger cards, each showing the full task, status, mode, duration, tokens, and how many subagents it has.
+- **Choose an agent row** to redirect the pane to the **flow map**, focused on that agent. The map draws the connected tree on a dotted canvas with larger cards, each showing the full task, status, mode, duration, tokens, and how many subagents it has. Running agents get a glowing accent and moving dashes along their link, and selecting a card outlines it with the accent color; all motion follows the reduced-motion preference.
 - The jump control at the end of a row opens that subagent's conversation in a separate right-sidebar pane instead, so the flow stays beside it.
 - The overview's map button opens the flow map without choosing an agent.
 - In the map, **Open conversation** on a card opens that agent's conversation in a separate pane, and the back control returns to the overview.

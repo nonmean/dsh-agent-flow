@@ -137,8 +137,8 @@ window.__ModuleLoader__.load({
 .dsh-af-dot-idle { background: var(--dsw-alias-state-idle-primary); }
 .dsh-af-task { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 13px; font-weight: 500; line-height: 18px; }
 .dsh-af-status { flex: none; margin-top: 1px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
-.dsh-af-meta { display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 14px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
-.dsh-af-name { flex: 0 1 auto; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 500; line-height: 16px; }
+.dsh-af-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; padding-left: 14px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
+.dsh-af-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 500; line-height: 16px; }
 .dsh-af-mode { flex: none; padding: 0 5px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; font-size: 10px; line-height: 15px; }
 .dsh-af-current { flex: none; color: var(--dsw-alias-brand-primary); font-size: 10px; line-height: 15px; }
 .dsh-af-metrics { flex: none; font-variant-numeric: tabular-nums; }
@@ -154,19 +154,51 @@ window.__ModuleLoader__.load({
 .dsh-af-back { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; }
 @media (hover: hover) { .dsh-af-back:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }
 .dsh-af-map-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 20px; }
-.dsh-af-map-children { display: flex; flex-direction: column; gap: 8px; margin-left: 16px; padding-left: 16px; border-left: 1px solid var(--dsw-alias-border-l1); }
-.dsh-af-map-top { position: relative; margin-top: 14px; }
-.dsh-af-map-top::before { content: ''; position: absolute; left: 0; top: -14px; width: 1px; height: 14px; background: var(--dsw-alias-border-l1); }
-.dsh-af-map-node { position: relative; }
-.dsh-af-map-children > .dsh-af-map-node::before { content: ''; position: absolute; left: -17px; top: 20px; width: 16px; height: 1px; background: var(--dsw-alias-border-l1); }
-.dsh-af-map-card { box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); }
-.dsh-af-map-card[data-selected='true'], .dsh-af-rootcard[data-selected='true'] { border-color: var(--dsw-alias-border-selected); box-shadow: 0 0 0 1px var(--dsw-alias-border-selected); }
-.dsh-af-map-select { display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
-.dsh-af-map-task { overflow-wrap: anywhere; font-size: 13px; font-weight: 500; line-height: 19px; }
+.dsh-af-map-canvas { position: relative; margin: -2px -2px 0; padding: 14px 2px 4px; border-radius: var(--dsw-radius-md); background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--dsw-alias-label-tertiary) 13%, transparent) 1px, transparent 0); background-size: 15px 15px; }
+.dsh-af-map-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.dsh-af-map-link { fill: none; stroke: var(--dsw-alias-border-l2); stroke-width: 1; }
+.dsh-af-map-link[data-state='done'] { stroke: var(--dsw-alias-state-success-primary); stroke-opacity: 0.4; }
+.dsh-af-map-link[data-state='running'] { stroke: var(--dsw-alias-brand-primary); stroke-opacity: 0.32; }
+.dsh-af-map-flow { fill: none; stroke: var(--dsw-alias-brand-primary); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1.5 8; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent)); animation: dsh-af-flow 1.1s linear infinite; }
+@keyframes dsh-af-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -19; } }
+.dsh-af-map-children { display: flex; flex-direction: column; gap: 6px; margin-left: 18px; }
+.dsh-af-map-tree { margin-top: 14px; }
+.dsh-af-map-node { position: relative; z-index: 1; }
+.dsh-af-map-card { position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; padding: 9px 11px 9px 13px; overflow: hidden; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-md); background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 90%, transparent), var(--dsw-alias-bg-layer-1)); box-shadow: 0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); transition: border-color 180ms ease, box-shadow 180ms ease; animation: dsh-af-rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--af-rise, 0ms); }
+.dsh-af-map-card::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: var(--dsw-alias-border-l2); }
+.dsh-af-map-card[data-state='running'] { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, var(--dsw-alias-border-l1)); box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, transparent), 0 10px 24px -16px color-mix(in srgb, var(--dsw-alias-brand-primary) 75%, transparent); }
+.dsh-af-map-card[data-state='running']::before { background: linear-gradient(180deg, var(--dsw-alias-brand-primary), color-mix(in srgb, var(--dsw-alias-brand-primary) 15%, transparent)); }
+.dsh-af-map-card[data-state='done']::before { background: var(--dsw-alias-state-success-primary); opacity: 0.55; }
+.dsh-af-map-card[data-state='running']::after { content: ''; position: absolute; top: 0; left: -45%; width: 45%; height: 1px; background: linear-gradient(90deg, transparent, var(--dsw-alias-brand-primary), transparent); animation: dsh-af-sheen 2.4s ease-in-out infinite; }
+.dsh-af-map-card[data-selected='true'] { border-color: var(--dsw-alias-state-business-primary); background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-state-business-primary) 7%, var(--dsw-alias-bg-layer-1)), var(--dsw-alias-bg-layer-1)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent), 0 12px 26px -18px color-mix(in srgb, var(--dsw-alias-state-business-primary) 70%, transparent); }
+.dsh-af-rootcard[data-selected='true'] { border-color: var(--dsw-alias-state-business-primary); box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent); }
+@media (hover: hover) { .dsh-af-map-card:hover { border-color: color-mix(in srgb, var(--dsw-alias-label-tertiary) 32%, var(--dsw-alias-border-l1)); box-shadow: 0 6px 18px -14px color-mix(in srgb, var(--dsw-alias-label-primary) 55%, transparent); } .dsh-af-map-card[data-selected='true']:hover { border-color: var(--dsw-alias-state-business-primary); } }
+@keyframes dsh-af-rise { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes dsh-af-sheen { 0% { transform: translateX(0); opacity: 0; } 14% { opacity: 1; } 78% { opacity: 1; } 100% { transform: translateX(330%); opacity: 0; } }
+.dsh-af-map-root { position: relative; z-index: 1; border-radius: var(--dsw-radius-md); background: linear-gradient(140deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-1)), var(--dsw-alias-bg-layer-1) 62%); box-shadow: 0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); animation: dsh-af-rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.dsh-af-map-root[data-state='running'] { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 32%, var(--dsw-alias-border-l1)); }
+.dsh-af-map-root[data-selected='true'] { border-color: var(--dsw-alias-state-business-primary); box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent); }
+.dsh-af-map-root .dsh-af-cap { color: var(--dsw-alias-label-secondary); }
 .dsh-af-map-root .dsh-af-roottask { font-size: 15px; line-height: 22px; }
-.dsh-af-map-actions { display: flex; gap: 6px; margin-top: 5px; }
-.dsh-af-map-action { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; cursor: pointer; }
-@media (hover: hover) { .dsh-af-map-action:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }
+.dsh-af-map-select { display: flex; flex-direction: column; gap: 5px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.dsh-af-map-toprow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dsh-af-map-toprow .dsh-af-name { flex: 1 1 auto; max-width: none; }
+.dsh-af-orb { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 7px; background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-secondary); }
+.dsh-af-orb[data-state='running'] { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent); color: var(--dsw-alias-state-business-primary); }
+.dsh-af-orb[data-state='done'] { border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 32%, transparent); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); color: var(--dsw-alias-state-success-primary); }
+.dsh-af-pill { flex: none; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 1px 7px 1px 6px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 999px; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 15px; white-space: nowrap; }
+.dsh-af-pill-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-state-idle-primary); }
+.dsh-af-pill[data-state='running'] .dsh-af-pill-dot { background: var(--dsw-alias-brand-primary); animation: dsh-af-pulse 1.6s ease-in-out infinite; }
+.dsh-af-pill[data-state='done'] .dsh-af-pill-dot { background: var(--dsw-alias-state-success-primary); }
+.dsh-af-pill[data-state='external'] .dsh-af-pill-dot { background: var(--dsw-alias-label-tertiary); }
+.dsh-af-map-task { overflow-wrap: anywhere; font-size: 13px; font-weight: 500; line-height: 19px; color: var(--dsw-alias-label-primary); }
+.dsh-af-map-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
+.dsh-af-map-foot .dsh-af-name { max-width: 100%; }
+.dsh-af-map-count { margin-left: auto; font-size: 10px; line-height: 15px; }
+.dsh-af-map-actions { display: flex; gap: 6px; margin-top: 2px; padding-left: 26px; }
+.dsh-af-map-action { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 6px 0 9px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; transition: background 150ms ease, color 150ms ease, border-color 150ms ease; }
+@media (hover: hover) { .dsh-af-map-action:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l3); } }
+@media (prefers-reduced-motion: reduce) { .dsh-af-map-card, .dsh-af-map-root { animation: none; } .dsh-af-map-card[data-state='running']::after { animation: none; opacity: 0.4; transform: none; } .dsh-af-map-flow { animation: none; stroke-dasharray: none; stroke-opacity: 0.65; } .dsh-af-pill[data-state='running'] .dsh-af-pill-dot { animation: none; } }
 `
 
     const buttonStyles = `
@@ -405,6 +437,87 @@ window.__ModuleLoader__.load({
       return now
     }
 
+    /** One curved connector from a parent card's lower-left corner to a child's upper-left corner. */
+    function linkPath(link) {
+      const travel = link.y2 - link.y1
+      const rail = Math.round((link.x2 - 10) * 10) / 10
+      const corner = Math.round(Math.min(10, Math.max(4, travel / 3)) * 10) / 10
+      if (travel <= corner * 2 + 1) {
+        return 'M ' + link.x1 + ' ' + link.y1 + ' L ' + link.x2 + ' ' + link.y2
+      }
+      return 'M ' + link.x1 + ' ' + link.y1
+        + ' Q ' + rail + ' ' + link.y1 + ' ' + rail + ' ' + (link.y1 + corner)
+        + ' L ' + rail + ' ' + (link.y2 - corner)
+        + ' Q ' + rail + ' ' + link.y2 + ' ' + link.x2 + ' ' + link.y2
+    }
+
+    /**
+     * Measure the rendered map cards and keep one connector per card. Links are
+     * derived from live layout, so they follow wrapping tasks, fonts, and resizes.
+     * @param canvasRef - the positioned map canvas whose children carry the node attributes.
+     * @returns connector geometry in canvas coordinates, or an empty list before layout.
+     */
+    function useMapLinks(canvasRef) {
+      const [links, setLinks] = React.useState([])
+      const lastKey = React.useRef('')
+      const measure = React.useCallback(() => {
+        const canvas = canvasRef.current
+        if (canvas === null) return
+        const box = canvas.getBoundingClientRect()
+        const nodes = Array.from(canvas.querySelectorAll('[data-af-node]'))
+        const byId = new Map()
+        for (const element of nodes) {
+          const nodeId = element.getAttribute('data-af-node')
+          if (nodeId !== null) byId.set(nodeId, element)
+        }
+        const next = []
+        for (const element of nodes) {
+          const nodeId = element.getAttribute('data-af-node')
+          const parentId = element.getAttribute('data-af-parent')
+          if (nodeId === null || parentId === null || parentId === '') continue
+          const parentElement = byId.get(parentId)
+          if (parentElement === undefined) continue
+          const from = parentElement.getBoundingClientRect()
+          const to = element.getBoundingClientRect()
+          if (from.width === 0 && to.width === 0) continue
+          const x1 = Math.round((from.left - box.left + 2) * 10) / 10
+          const y1 = Math.round((from.bottom - box.top) * 10) / 10
+          const x2 = Math.round((to.left - box.left) * 10) / 10
+          const y2 = Math.round((to.top - box.top + 24) * 10) / 10
+          if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2)) continue
+          const state = element.getAttribute('data-af-state')
+          next.push({
+            id: nodeId,
+            x1,
+            y1,
+            x2,
+            y2,
+            state: state === 'running' || state === 'done' ? state : 'idle',
+          })
+        }
+        const key = next.map(link => [link.id, link.x1, link.y1, link.x2, link.y2, link.state].join(':')).join('|')
+        if (key === lastKey.current) return
+        lastKey.current = key
+        setLinks(next)
+      }, [canvasRef])
+      React.useLayoutEffect(() => { measure() })
+      React.useEffect(() => {
+        const canvas = canvasRef.current
+        if (canvas === null) return undefined
+        const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { measure() }) : undefined
+        if (observer !== undefined) observer.observe(canvas)
+        const onAnimationEnd = (event) => {
+          if (event.animationName === 'dsh-af-rise') measure()
+        }
+        canvas.addEventListener('animationend', onAnimationEnd)
+        return () => {
+          if (observer !== undefined) observer.disconnect()
+          canvas.removeEventListener('animationend', onAnimationEnd)
+        }
+      }, [canvasRef, measure])
+      return links
+    }
+
     /** Load the flow both tab bodies render, refreshing each agent's projections once per mount. */
     function useFlowData(props) {
       const state = props.useSessions(value => value)
@@ -466,13 +579,18 @@ window.__ModuleLoader__.load({
     }
 
     /** The main-agent card shared by both tabs. */
-    function rootCard(flow, t, className, selected) {
+    function rootCard(flow, t, className, selected, extra) {
       const rootTask = (flow.rootRow !== undefined && (flow.rootRow.title || flow.rootRow.displayTitle)) || t('root.untitled')
       const rootMetrics = [
         flow.rootRunning ? t('status.running') : t('status.inactive'),
         flow.rootTokens === undefined ? undefined : t('metrics.tokens', { value: formatTokens(flow.rootTokens) }),
       ].filter(value => value !== undefined).join(' · ')
-      return h('div', { className: 'dsh-af-rootcard' + (className === undefined ? '' : ' ' + className), 'data-selected': selected ? 'true' : undefined },
+      const props = Object.assign({
+        className: 'dsh-af-rootcard' + (className === undefined ? '' : ' ' + className),
+        'data-selected': selected ? 'true' : undefined,
+        'data-state': flow.rootRunning ? 'running' : 'idle',
+      }, extra)
+      return h('div', props,
         h('div', { className: 'dsh-af-cap' }, t('root.label')),
         h('div', { className: 'dsh-af-roottask', title: rootTask }, rootTask),
         h('div', { className: 'dsh-af-metrics' }, rootMetrics),
@@ -584,16 +702,18 @@ window.__ModuleLoader__.load({
     }
 
     /** One map card and its nested descendants. */
-    function renderMapNode(node, t, now, actions, selectedId, onSelect, selectedRef) {
+    function renderMapNode(node, t, now, actions, selectedId, onSelect, selectedRef, order) {
       const metrics = metricsOf(node, t, now)
       const statusText = statusTextOf(node, t)
       const modeText = t('mode.' + (MODE_KEY[node.mode] || 'unknown'))
-      const meta = [h('span', { key: 'name', className: 'dsh-af-name' }, node.name)]
-      if (node.isCurrent) meta.push(h('span', { key: 'current', className: 'dsh-af-current' }, t('status.current')))
-      if (!node.external) meta.push(h('span', { key: 'mode', className: 'dsh-af-mode' }, modeText))
-      if (metrics.length > 0) meta.push(h('span', { key: 'metrics', className: 'dsh-af-metrics' }, metrics.join(' · ')))
+      const stateKey = node.running ? 'running' : node.completed ? 'done' : node.external ? 'external' : 'idle'
+      const stagger = Math.min(order.n, 12) * 36
+      order.n += 1
+      const foot = []
+      if (!node.external) foot.push(h('span', { key: 'mode', className: 'dsh-af-mode' }, modeText))
+      if (metrics.length > 0) foot.push(h('span', { key: 'metrics', className: 'dsh-af-metrics' }, metrics.join(' · ')))
       if (node.children.length > 0) {
-        meta.push(h('span', { key: 'children', className: 'dsh-af-metrics' }, node.children.length === 1
+        foot.push(h('span', { key: 'children', className: 'dsh-af-map-count' }, node.children.length === 1
           ? t('count.subagentOne', { count: node.children.length })
           : t('count.subagents', { count: node.children.length })))
       }
@@ -601,39 +721,56 @@ window.__ModuleLoader__.load({
       const select = () => { onSelect(node.id) }
       const childrenBlock = node.children.length > 0
         ? h('div', { className: 'dsh-af-map-children' },
-          node.children.map(child => renderMapNode(child, t, now, actions, selectedId, onSelect, selectedRef)))
+          node.children.map(child => renderMapNode(child, t, now, actions, selectedId, onSelect, selectedRef, order)))
         : null
-      return h('div', { key: node.id, className: 'dsh-af-map-node', ref: isSelected ? selectedRef : undefined },
-        h('div', { className: 'dsh-af-map-card', 'data-selected': isSelected ? 'true' : 'false' },
-          h('div', {
-            className: 'dsh-af-map-select',
-            role: 'button',
-            tabIndex: 0,
-            'aria-pressed': isSelected ? 'true' : 'false',
-            'aria-label': [node.task, node.name, modeText, statusText].concat(metrics).join(' · '),
-            onClick: select,
-            onKeyDown: (event) => {
-              if (event.key !== 'Enter' && event.key !== ' ') return
-              event.preventDefault()
-              select()
-            },
+      return h('div', {
+        key: node.id,
+        className: 'dsh-af-map-node',
+        ref: isSelected ? selectedRef : undefined,
+      },
+      h('div', {
+        className: 'dsh-af-map-card',
+        'data-af-node': node.id,
+        'data-af-parent': node.parentId,
+        'data-af-state': stateKey,
+        'data-selected': isSelected ? 'true' : undefined,
+        'data-state': stateKey,
+        style: { '--af-rise': stagger + 'ms' },
+      },
+        h('div', {
+          className: 'dsh-af-map-select',
+          role: 'button',
+          tabIndex: 0,
+          'aria-pressed': isSelected ? 'true' : 'false',
+          'aria-label': [node.task, node.name, modeText, statusText].concat(metrics).join(' · '),
+          onClick: select,
+          onKeyDown: (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return
+            event.preventDefault()
+            select()
           },
-          h('div', { className: 'dsh-af-rowhead' },
-            h('span', { className: 'dsh-af-dot ' + dotClassOf(node), 'aria-hidden': true }),
-            h('div', { className: 'dsh-af-map-task' }, node.task),
-            h('span', { className: 'dsh-af-status' }, statusText),
-          ),
-          h('div', { className: 'dsh-af-meta' }, meta),
-          ),
-          node.external ? null : h('div', { className: 'dsh-af-map-actions' },
-            h('button', {
-              type: 'button',
-              className: 'dsh-af-map-action',
-              onClick: () => { actions.openNode(node) },
-            }, t('action.openConversation')),
-          ),
+        },
+        h('div', { className: 'dsh-af-map-toprow' },
+          h('span', { className: 'dsh-af-orb', 'data-state': stateKey, 'aria-hidden': true }, h(AgentFlowIcon, { size: 11 })),
+          h('span', { className: 'dsh-af-name' }, node.name),
+          node.isCurrent ? h('span', { className: 'dsh-af-current' }, t('status.current')) : null,
+          h('span', { className: 'dsh-af-pill', 'data-state': stateKey },
+            h('span', { className: 'dsh-af-pill-dot', 'aria-hidden': true }),
+            statusText),
         ),
-        childrenBlock,
+        h('div', { className: 'dsh-af-map-task' }, node.task),
+        foot.length > 0 ? h('div', { className: 'dsh-af-map-foot' }, foot) : null,
+        ),
+        node.external ? null : h('div', { className: 'dsh-af-map-actions' },
+          h('button', {
+            type: 'button',
+            className: 'dsh-af-map-action',
+            title: t('action.openAside') + ' — ' + node.task,
+            onClick: () => { actions.openNode(node) },
+          }, t('action.openConversation'), h(ChevronRightIcon, { size: 11 })),
+        ),
+      ),
+      childrenBlock,
       )
     }
 
@@ -650,6 +787,8 @@ window.__ModuleLoader__.load({
         if (focus !== undefined) setSelectedId(focus)
       }, [focus, navigation.revision])
       const selectedRef = React.useRef(null)
+      const canvasRef = React.useRef(null)
+      const links = useMapLinks(canvasRef)
       const scrolledFor = React.useRef(undefined)
       React.useEffect(() => {
         if (scrolledFor.current === selectedId) return
@@ -659,6 +798,7 @@ window.__ModuleLoader__.load({
         if (typeof element.scrollIntoView === 'function') element.scrollIntoView({ block: 'nearest' })
       }, [selectedId, flow])
       const now = useNow(flow.rootRunning || flow.runningCount > 0)
+      const order = { n: 0 }
       const rootPhase = state.projectionsBySession[flow.rootId] !== undefined ? state.projectionsBySession[flow.rootId].state : 'idle'
       const countText = flow.count > 0
         ? [
@@ -685,11 +825,26 @@ window.__ModuleLoader__.load({
             }, h(RefreshIcon, { size: 14 })),
           ),
           h('div', { className: 'dsh-af-count', style: { padding: '0 2px 10px' } }, countText),
-          rootCard(flow, t, 'dsh-af-map-root', selectedId === flow.rootId),
-          flow.children.length > 0
-            ? h('div', { className: 'dsh-af-map-children dsh-af-map-top' },
-              flow.children.map(node => renderMapNode(node, t, now, actions, selectedId, setSelectedId, selectedRef)))
-            : renderEmpty(t, state, flow.rootId, () => { actions.refresh([flow.rootId]) }),
+          h('div', { className: 'dsh-af-map-canvas', ref: canvasRef },
+            links.length > 0 ? h('svg', { className: 'dsh-af-map-links', 'aria-hidden': true, focusable: 'false' },
+              links.map((link) => {
+                const d = linkPath(link)
+                return h('g', { key: link.id },
+                  h('path', { className: 'dsh-af-map-link', 'data-state': link.state, d }),
+                  link.state === 'running' ? h('path', { className: 'dsh-af-map-flow', d }) : null,
+                )
+              }),
+            ) : null,
+            rootCard(flow, t, 'dsh-af-map-root', selectedId === flow.rootId, {
+              'data-af-node': flow.rootId,
+              'data-af-parent': '',
+              'data-af-state': flow.rootRunning ? 'running' : 'idle',
+            }),
+            flow.children.length > 0
+              ? h('div', { className: 'dsh-af-map-children dsh-af-map-tree' },
+                flow.children.map(node => renderMapNode(node, t, now, actions, selectedId, setSelectedId, selectedRef, order)))
+              : renderEmpty(t, state, flow.rootId, () => { actions.refresh([flow.rootId]) }),
+          ),
         ),
       )
     }

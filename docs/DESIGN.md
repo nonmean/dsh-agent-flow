@@ -69,10 +69,10 @@ Duration text repaints once a second while anything runs (`useNow`); the interva
 ## Rendering
 
 - **Overview** — a main-agent card (`MAIN AGENT` caption, conversation title, status, tokens) above a `role="tree"` of `treeitem` rows. A row shows the task as its primary line, with the agent name, `Current` marker, mode chip, duration, and tokens beneath it; status sits at the right of the task line.
-- **Map** — the same root card followed by connected cards (`border-left` spine plus a branch stub per card), each with the full task, the same metadata, the child count, and an `Open conversation` button for local agents. Cards are selectable buttons; the focused card is outlined and marked `aria-pressed`.
+- **Map** — the same root card, then the connected tree on a dotted canvas. A measured SVG layer draws one rounded rail connector per card from its parent and follows wrapping tasks, fonts, and resizes; links to running agents carry moving dashes. Each card has a state-tinted icon orb and accent bar, the agent name and status pill, the full task, mode/duration/tokens, the child count, and an `Open conversation` button for local agents. Running cards get an accent glow and a slow sheen, completed cards a success tint, and cards rise in with a short stagger. Cards are selectable buttons; the focused card is outlined with the accent color and marked `aria-pressed`.
 - Both tabs use one `<style>` element rendered by the component, class prefix `dsh-af-`, and only `--dsw-alias-*` / `--dsw-font-*` / `--dsw-focus-ring-*` tokens. No Harness Client package is imported; React comes from the browser module table.
 - Copy is registered in the `agentFlow` locale namespace in English and Chinese. Durations, statuses, modes, and empty/error text are localized with `{placeholders}`.
-- The running dot pulses; `prefers-reduced-motion` disables the animation.
+- Motion is limited to the running pulse, the card rise, the running-card sheen, and the link dash flow; `prefers-reduced-motion` disables all four. The link SVG is decorative (`aria-hidden`, unfocusable) and every card keeps its full text as its accessible name.
 
 ### States
 
@@ -98,9 +98,10 @@ All registrations sit on the plugin's own context: `ctx.effect` owns the locale 
 ## Verification
 
 - A headless React render of the production components with a five-session fixture (nested grandchild, external task, running/completed states, external focus) checks registration, both tab bodies, tree/level semantics, selection, empty/loading/error states, and localized durations.
+- Map connectors, selection, resize reflow, and reduced-motion behavior were checked in headless Chrome against a standalone page carrying the host theme tokens, in light and dark themes. The running-link dash animation and card entrance are CSS only.
 - Manifest, locale JSON, JavaScript syntax, and both SVGs are validated.
 - The bundle is installed in the `web` profile; the plugin row reports `active` and recomposition reports `applied` with no warnings.
-- **Not verified here:** the rendered page in a browser. Styling, spacing, and the live redirect were reviewed statically; they still need a visual pass.
+- **Not verified here:** the tabs inside the running application. The standalone render confirms structure and styling with the host tokens; the live slot layout and redirect still need a visual pass.
 
 ## Known limitations
 
