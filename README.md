@@ -2,6 +2,16 @@
 
 A DeepSeek Harness bundle with two right-sidebar tabs for one conversation's agents: an **Agent flow** overview and a **detailed flow map**.
 
+## Preview
+
+Rendered from the plugin's components with fixture data (not a live session).
+
+![Flow map with digests, checks, and usage heat colors in the light theme](docs/screenshots/map-light.png)
+
+![Agent flow overview in the light theme](docs/screenshots/overview-light.png)
+
+Dark theme: [flow map](docs/screenshots/map-dark.png) · [overview](docs/screenshots/overview-dark.png)
+
 ## Use
 
 Open the overview from any of these places:

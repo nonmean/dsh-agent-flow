@@ -1,1 +1,1 @@
-![Agent flow tab beside a conversation, showing the main agent and two subagents with their tasks, status, duration, and token usage](preview.svg)
+![Flow map cards showing compact agent digests with input, output, quality, passed and failed checks, and runtime and token color accents](preview.svg)

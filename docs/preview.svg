@@ -1,31 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Agent flow tab beside a conversation, listing a main agent and two subagents">
-  <rect x="20" y="30" width="380" height="240" rx="14" fill="#F2F5FA"/>
-  <rect x="40" y="52" width="250" height="10" rx="5" fill="#D5DDEA"/>
-  <rect x="40" y="72" width="330" height="8" rx="4" fill="#E2E8F2"/>
-  <rect x="40" y="88" width="300" height="8" rx="4" fill="#E2E8F2"/>
-  <rect x="62" y="118" width="300" height="58" rx="10" fill="#E7EDF7"/>
-  <rect x="78" y="134" width="210" height="8" rx="4" fill="#CBD6E6"/>
-  <rect x="78" y="150" width="168" height="8" rx="4" fill="#D6DEEB"/>
-  <rect x="40" y="196" width="330" height="48" rx="12" fill="#FFFFFF" stroke="#D7DEEA" stroke-width="1"/>
-  <rect x="56" y="214" width="150" height="8" rx="4" fill="#DDE4EF"/>
-  <circle cx="344" cy="220" r="10" fill="#2B6CF6"/>
-  <rect x="410" y="30" width="210" height="240" rx="14" fill="#FFFFFF" stroke="#D7DEEA" stroke-width="1"/>
-  <rect x="428" y="46" width="86" height="8" rx="4" fill="#C9D3E2"/>
-  <circle cx="596" cy="50" r="7" fill="#EDF1F7"/>
-  <rect x="424" y="68" width="182" height="56" rx="10" fill="#EEF3FF" stroke="#C9D9FB" stroke-width="1"/>
-  <rect x="438" y="80" width="52" height="7" rx="3.5" fill="#8FAEF3"/>
-  <rect x="438" y="94" width="140" height="9" rx="4.5" fill="#33507F"/>
-  <rect x="438" y="109" width="96" height="7" rx="3.5" fill="#8FAEF3"/>
-  <path d="M438 138v-4M438 134v58" fill="none" stroke="#D7DEEA" stroke-width="1.2"/>
-  <rect x="424" y="140" width="182" height="50" rx="9" fill="#F8FAFD"/>
-  <circle cx="440" cy="158" r="4.5" fill="#2FA36B"/>
-  <rect x="454" y="152" width="62" height="8" rx="4" fill="#4B5C74"/>
-  <rect x="522" y="153" width="34" height="7" rx="3.5" fill="#AEB9C9"/>
-  <rect x="454" y="168" width="118" height="7" rx="3.5" fill="#C3CDDB"/>
-  <rect x="424" y="198" width="182" height="50" rx="9" fill="#F8FAFD"/>
-  <circle cx="440" cy="216" r="4.5" fill="#2B6CF6"/>
-  <rect x="454" y="210" width="54" height="8" rx="4" fill="#4B5C74"/>
-  <rect x="514" y="211" width="40" height="7" rx="3.5" fill="#AEB9C9"/>
-  <rect x="454" y="226" width="104" height="7" rx="3.5" fill="#C3CDDB"/>
-  <path d="M60 286h520" stroke="#D7DEEA" stroke-width="1" stroke-dasharray="4 6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Flow map cards showing compact agent digests, pass and fail checks, and runtime and token color accents">
+  <rect x="20" y="12" width="600" height="276" rx="16" fill="#F7F9FC" stroke="#D7DEEA"/>
+  <path d="M46 33l-5 5 5 5" fill="none" stroke="#8A94A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="58" y="32" width="86" height="8" rx="4" fill="#3B4658"/>
+  <circle cx="590" cy="36" r="7" fill="none" stroke="#B9C3D2" stroke-width="1.6"/>
+  <path d="M590 32v8M586 35h8" stroke="#B9C3D2" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="40" y="56" width="90" height="6" rx="3" fill="#C3CDDB"/>
+  <rect x="144" y="55" width="10" height="7" rx="2" fill="#22C55E"/>
+  <rect x="156" y="55" width="10" height="7" rx="2" fill="#F59E0B"/>
+  <rect x="168" y="55" width="10" height="7" rx="2" fill="#EC6A2E"/>
+  <rect x="180" y="55" width="10" height="7" rx="2" fill="#EF4444"/>
+  <path d="M57 120v148" fill="none" stroke="#D7DEEA" stroke-width="1.4"/>
+  <path d="M57 152h15M57 236h15" fill="none" stroke="#D7DEEA" stroke-width="1.4"/>
+  <rect x="44" y="66" width="552" height="56" rx="10" fill="#FFFFFF" stroke="#DCE3EE"/>
+  <rect x="44" y="76" width="3" height="36" rx="1.5" fill="#F59E0B"/>
+  <rect x="60" y="77" width="44" height="6" rx="3" fill="#AEB9C9"/>
+  <rect x="60" y="90" width="226" height="9" rx="4.5" fill="#3B4658"/>
+  <rect x="60" y="105" width="150" height="6" rx="3" fill="#D6DEEB"/>
+  <rect x="334" y="103" width="30" height="7" rx="3.5" fill="#F59E0B"/>
+  <rect x="370" y="103" width="46" height="7" rx="3.5" fill="#C3CDDB"/>
+  <rect x="72" y="130" width="524" height="78" rx="10" fill="#FFFFFF" stroke="#DCE3EE"/>
+  <rect x="72" y="140" width="3" height="58" rx="1.5" fill="#EC6A2E"/>
+  <rect x="88" y="140" width="18" height="18" rx="6" fill="#FDEBDD"/>
+  <circle cx="97" cy="145" r="2" fill="#EC6A2E"/>
+  <circle cx="93" cy="152" r="1.8" fill="#EC6A2E"/>
+  <circle cx="101" cy="152" r="1.8" fill="#EC6A2E"/>
+  <path d="M97 147v3M94.5 150h5v2" fill="none" stroke="#EC6A2E" stroke-width="0.9" stroke-linecap="round"/>
+  <rect x="112" y="142" width="50" height="8" rx="4" fill="#4B5C74"/>
+  <rect x="516" y="141" width="62" height="14" rx="7" fill="#E9F7EE" stroke="#B5E3C6"/>
+  <circle cx="526" cy="148" r="2.5" fill="#22C55E"/>
+  <rect x="532" y="145" width="32" height="6" rx="3" fill="#6FBF8B"/>
+  <rect x="88" y="164" width="262" height="8" rx="4" fill="#3B4658"/>
+  <rect x="88" y="178" width="490" height="6" rx="3" fill="#E2E8F2"/>
+  <rect x="88" y="188" width="430" height="6" rx="3" fill="#E8EDF4"/>
+  <rect x="88" y="198" width="70" height="6" rx="3" fill="#C3CDDB"/>
+  <path d="M168 201l2 2 4-4" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="178" y="198" width="46" height="6" rx="3" fill="#C3CDDB"/>
+  <path d="M232 199l4 4M236 199l-4 4" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="242" y="198" width="40" height="6" rx="3" fill="#C3CDDB"/>
+  <rect x="72" y="218" width="524" height="56" rx="10" fill="#FFFFFF" stroke="#DCE3EE"/>
+  <rect x="72" y="228" width="3" height="36" rx="1.5" fill="#22C55E"/>
+  <rect x="88" y="228" width="18" height="18" rx="6" fill="#E6F7ED"/>
+  <circle cx="97" cy="233" r="2" fill="#22C55E"/>
+  <circle cx="93" cy="240" r="1.8" fill="#22C55E"/>
+  <circle cx="101" cy="240" r="1.8" fill="#22C55E"/>
+  <path d="M97 235v3M94.5 238h5v2" fill="none" stroke="#22C55E" stroke-width="0.9" stroke-linecap="round"/>
+  <rect x="112" y="230" width="38" height="8" rx="4" fill="#4B5C74"/>
+  <rect x="536" y="229" width="42" height="14" rx="7" fill="#E9F7EE" stroke="#B5E3C6"/>
+  <circle cx="546" cy="236" r="2.5" fill="#22C55E"/>
+  <rect x="552" y="233" width="20" height="6" rx="3" fill="#6FBF8B"/>
+  <rect x="88" y="252" width="210" height="8" rx="4" fill="#3B4658"/>
+  <rect x="310" y="253" width="90" height="6" rx="3" fill="#22C55E" opacity="0.55"/>
+  <path d="M412 256l2 2 4-4" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="422" y="253" width="44" height="6" rx="3" fill="#C3CDDB"/>
 </svg>
