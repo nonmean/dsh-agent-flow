@@ -68,6 +68,13 @@ window.__ModuleLoader__.load({
       'digest.output': 'Output',
       'digest.quality': 'Quality',
       'digest.tools': 'Tools',
+      'digest.checks': 'Checks',
+      'digest.noChecks': 'No checks recorded',
+      'digest.passed': 'passed',
+      'digest.failed': 'failed',
+      'digest.pending': 'pending',
+      'legend.usage': 'Color = runtime & tokens',
+      'legend.usageTitle': 'Color rises with runtime (30s, 2m, 10m) or token usage (5k, 30k, 100k) — low to high.',
       'digest.noInput': 'No input recorded',
       'digest.noOutput': 'No output yet',
       'digest.noTools': 'No tool calls',
@@ -129,6 +136,13 @@ window.__ModuleLoader__.load({
       'digest.output': '输出',
       'digest.quality': '质量',
       'digest.tools': '工具',
+      'digest.checks': '检查项',
+      'digest.noChecks': '未记录检查项',
+      'digest.passed': '通过',
+      'digest.failed': '失败',
+      'digest.pending': '待完成',
+      'legend.usage': '颜色 = 耗时与 token 用量',
+      'legend.usageTitle': '颜色随耗时（30 秒、2 分钟、10 分钟）或 token 用量（5k、30k、100k）由低到高变化。',
       'digest.noInput': '未记录输入',
       'digest.noOutput': '暂无输出',
       'digest.noTools': '无工具调用',
@@ -250,6 +264,33 @@ window.__ModuleLoader__.load({
 .dsh-af-digest-output .dsh-af-digest-text { -webkit-line-clamp: 4; }
 .dsh-af-digest-quality { color: var(--dsw-alias-label-primary); }
 .dsh-af-digest-tools { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-af-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dsh-af-legend { display: inline-flex; align-items: center; gap: 6px; margin: -4px 2px 10px; color: var(--dsw-alias-label-tertiary); font-size: 10px; line-height: 14px; cursor: default; }
+.dsh-af-legend-swatches { display: inline-flex; gap: 2px; }
+.dsh-af-legend-swatch { width: 10px; height: 6px; border-radius: 2px; }
+.dsh-af-legend-swatch[data-heat='0'] { background: var(--dsw-alias-state-success-primary); }
+.dsh-af-legend-swatch[data-heat='1'] { background: var(--dsw-alias-state-warn-primary); }
+.dsh-af-legend-swatch[data-heat='2'] { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, var(--dsw-alias-state-error-primary)); }
+.dsh-af-legend-swatch[data-heat='3'] { background: var(--dsw-alias-state-error-primary); }
+.dsh-af-digest-checks { display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.dsh-af-check { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; max-width: 100%; font-size: 11px; line-height: 16px; }
+.dsh-af-check-mark { flex: none; font-size: 10px; font-weight: 700; color: var(--dsw-alias-label-tertiary); }
+.dsh-af-check-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
+.dsh-af-check[data-state='passed'] .dsh-af-check-mark { color: var(--dsw-alias-state-success-primary); }
+.dsh-af-check[data-state='failed'] .dsh-af-check-mark, .dsh-af-check[data-state='failed'] .dsh-af-check-text { color: var(--dsw-alias-state-error-primary); }
+.dsh-af-map-root { overflow: hidden; }
+.dsh-af-map-root::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: var(--dsw-alias-border-l2); }
+.dsh-af-map-card[data-heat='0']::before, .dsh-af-map-root[data-heat='0']::before { background: var(--dsw-alias-state-success-primary); opacity: 0.55; }
+.dsh-af-map-card[data-heat='1']::before, .dsh-af-map-root[data-heat='1']::before { background: var(--dsw-alias-state-warn-primary); opacity: 1; }
+.dsh-af-map-card[data-heat='2']::before, .dsh-af-map-root[data-heat='2']::before { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, var(--dsw-alias-state-error-primary)); opacity: 1; }
+.dsh-af-map-card[data-heat='3']::before, .dsh-af-map-root[data-heat='3']::before { background: var(--dsw-alias-state-error-primary); opacity: 1; }
+.dsh-af-orb[data-heat='0'] { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 30%, transparent); }
+.dsh-af-orb[data-heat='1'] { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 14%, transparent); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 32%, transparent); }
+.dsh-af-orb[data-heat='2'] { color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, var(--dsw-alias-state-error-primary)); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 28%, transparent); }
+.dsh-af-orb[data-heat='3'] { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 13%, transparent); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 34%, transparent); }
+.dsh-af-map-card[data-heat='1'] .dsh-af-map-foot .dsh-af-metrics, .dsh-af-row[data-heat='1'] .dsh-af-metrics { color: var(--dsw-alias-state-warn-primary); }
+.dsh-af-map-card[data-heat='2'] .dsh-af-map-foot .dsh-af-metrics, .dsh-af-row[data-heat='2'] .dsh-af-metrics { color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, var(--dsw-alias-state-error-primary)); }
+.dsh-af-map-card[data-heat='3'] .dsh-af-map-foot .dsh-af-metrics, .dsh-af-row[data-heat='3'] .dsh-af-metrics { color: var(--dsw-alias-state-error-primary); }
 `
 
     const buttonStyles = `
@@ -259,6 +300,27 @@ window.__ModuleLoader__.load({
 `
 
     const MODE_KEY = { 'one-shot': 'oneShot', continuable: 'continuable', external: 'external', unknown: 'unknown' }
+
+    /** Runtime and token thresholds for the low-to-high heat scale. */
+    const HEAT_TIME = [30000, 120000, 600000]
+    const HEAT_TOKENS = [5000, 30000, 100000]
+
+    /** Level 0–3 from runtime and token usage; the higher of the two scales wins. */
+    function heatLevel(durationMs, tokens) {
+      const classify = (value, thresholds) => {
+        if (typeof value !== 'number' || !Number.isFinite(value)) return 0
+        if (value >= thresholds[2]) return 3
+        if (value >= thresholds[1]) return 2
+        if (value >= thresholds[0]) return 1
+        return 0
+      }
+      return Math.max(classify(durationMs, HEAT_TIME), classify(tokens, HEAT_TOKENS))
+    }
+
+    /** One node's measured duration, when it has a Session timing. */
+    function durationMsOf(node, now) {
+      return node.external ? undefined : durationOf(node.timing, node.running, now)
+    }
 
     /** The agent glyph: one parent node above two children. */
     function AgentFlowIcon(props) {
@@ -714,6 +776,9 @@ window.__ModuleLoader__.load({
         ? tools.map(row => String(row.name) + ' × ' + String(row.count)).join(' · ')
         : t('digest.noTools')
       const qualityTitle = typeof digest.error === 'string' && digest.error !== '' ? parts.join(' · ') + ' — ' + digest.error : undefined
+      const checks = Array.isArray(digest.checks)
+        ? digest.checks.filter(check => check !== null && typeof check === 'object' && typeof check.command === 'string')
+        : []
       return h('div', { className: 'dsh-af-digest' },
         h('div', { className: 'dsh-af-digest-row' },
           h('span', { className: 'dsh-af-digest-label' }, t('digest.input')),
@@ -728,6 +793,28 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-af-digest-row' },
           h('span', { className: 'dsh-af-digest-label' }, t('digest.quality')),
           h('div', { className: 'dsh-af-digest-value dsh-af-digest-quality', title: qualityTitle }, parts.join(' · ')),
+        ),
+        h('div', { className: 'dsh-af-digest-row' },
+          h('span', { className: 'dsh-af-digest-label' }, t('digest.checks')),
+          h('div', { className: 'dsh-af-digest-value dsh-af-digest-checks' },
+            checks.length === 0
+              ? t('digest.noChecks')
+              : checks.map((check, index) => {
+                  const status = check.status === 'passed' ? 'passed' : check.status === 'failed' ? 'failed' : 'pending'
+                  const statusText = status === 'passed' ? t('digest.passed') : status === 'failed' ? t('digest.failed') : t('digest.pending')
+                  const mark = status === 'passed' ? '✓' : status === 'failed' ? '✗' : '…'
+                  return h('span', {
+                    key: index,
+                    className: 'dsh-af-check',
+                    'data-state': status,
+                    title: check.command + ' — ' + statusText,
+                  },
+                    h('span', { className: 'dsh-af-check-mark', 'aria-hidden': true }, mark),
+                    h('span', { className: 'dsh-af-check-text' }, check.command),
+                    h('span', { className: 'dsh-af-sr' }, ' — ' + statusText),
+                  )
+                })
+          ),
         ),
         h('div', { className: 'dsh-af-digest-row' },
           h('span', { className: 'dsh-af-digest-label' }, t('digest.tools')),
@@ -762,10 +849,12 @@ window.__ModuleLoader__.load({
       const statusText = statusTextOf(node, t)
       const modeText = t('mode.' + (MODE_KEY[node.mode] || 'unknown'))
       const clickable = !node.external
+      const heat = heatLevel(durationMsOf(node, now), node.tokens)
       const spoken = [node.task, node.name, modeText, statusText].concat(metrics).join(' · ')
       const rowProps = {
         role: 'treeitem',
         'aria-level': level,
+        'data-heat': node.external ? undefined : String(heat),
         'aria-current': node.isCurrent ? 'true' : undefined,
         'aria-disabled': node.external ? 'true' : undefined,
         tabIndex: clickable ? 0 : -1,
@@ -866,6 +955,7 @@ window.__ModuleLoader__.load({
       const statusText = statusTextOf(node, t)
       const modeText = t('mode.' + (MODE_KEY[node.mode] || 'unknown'))
       const stateKey = node.running ? 'running' : node.completed ? 'done' : node.external ? 'external' : 'idle'
+      const heat = heatLevel(durationMsOf(node, now), node.tokens)
       const stagger = Math.min(order.n, 12) * 36
       order.n += 1
       const foot = []
@@ -892,8 +982,10 @@ window.__ModuleLoader__.load({
         'data-af-node': node.id,
         'data-af-parent': node.parentId,
         'data-af-state': stateKey,
+        'data-af-heat': node.external ? undefined : String(heat),
         'data-selected': isSelected ? 'true' : undefined,
         'data-state': stateKey,
+        'data-heat': node.external ? undefined : String(heat),
         style: { '--af-rise': stagger + 'ms' },
       },
         h('div', {
@@ -910,7 +1002,7 @@ window.__ModuleLoader__.load({
           },
         },
         h('div', { className: 'dsh-af-map-toprow' },
-          h('span', { className: 'dsh-af-orb', 'data-state': stateKey, 'aria-hidden': true }, h(AgentFlowIcon, { size: 11 })),
+          h('span', { className: 'dsh-af-orb', 'data-state': stateKey, 'data-heat': node.external ? undefined : String(heat), 'aria-hidden': true }, h(AgentFlowIcon, { size: 11 })),
           h('span', { className: 'dsh-af-name' }, node.name),
           node.isCurrent ? h('span', { className: 'dsh-af-current' }, t('status.current')) : null,
           h('span', { className: 'dsh-af-pill', 'data-state': stateKey },
@@ -958,6 +1050,7 @@ window.__ModuleLoader__.load({
         if (typeof element.scrollIntoView === 'function') element.scrollIntoView({ block: 'nearest' })
       }, [selectedId, flow])
       const now = useNow(flow.rootRunning || flow.runningCount > 0)
+      const rootHeat = heatLevel(undefined, flow.rootTokens)
       const order = { n: 0 }
       const rootPhase = state.projectionsBySession[flow.rootId] !== undefined ? state.projectionsBySession[flow.rootId].state : 'idle'
       const countText = flow.count > 0
@@ -985,6 +1078,12 @@ window.__ModuleLoader__.load({
             }, h(RefreshIcon, { size: 14 })),
           ),
           h('div', { className: 'dsh-af-count', style: { padding: '0 2px 10px' } }, countText),
+          h('div', { className: 'dsh-af-legend', title: t('legend.usageTitle') },
+            h('span', { className: 'dsh-af-legend-label' }, t('legend.usage')),
+            h('span', { className: 'dsh-af-legend-swatches', 'aria-hidden': true },
+              [0, 1, 2, 3].map(level => h('span', { key: level, className: 'dsh-af-legend-swatch', 'data-heat': String(level) })),
+            ),
+          ),
           h('div', { className: 'dsh-af-map-canvas', ref: canvasRef },
             links.length > 0 ? h('svg', { className: 'dsh-af-map-links', 'aria-hidden': true, focusable: 'false' },
               links.map((link) => {
@@ -999,6 +1098,7 @@ window.__ModuleLoader__.load({
               'data-af-node': flow.rootId,
               'data-af-parent': '',
               'data-af-state': flow.rootRunning ? 'running' : 'idle',
+              'data-heat': flow.rootTokens === undefined ? undefined : String(rootHeat),
             }, digests[flow.rootId]),
             flow.children.length > 0
               ? h('div', { className: 'dsh-af-map-children dsh-af-map-tree' },
