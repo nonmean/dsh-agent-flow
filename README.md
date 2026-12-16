@@ -16,14 +16,17 @@ The overview lists the main agent above its subagent tree. Each subagent row sho
 - The jump control at the end of a row opens that subagent's conversation in a separate right-sidebar pane instead, so the flow stays beside it.
 - The overview's map button opens the flow map without choosing an agent.
 - In the map, **Open conversation** on a card opens that agent's conversation in a separate pane, and the back control returns to the overview.
+- Every map card, including the main-agent card, carries a compact digest beside the full-conversation control: **Input** (the task the agent was given), **Output** (its latest text answer), **Quality** (how its last turn ended, turns, tool calls, and failed tool calls), and **Tools** (how many times each tool ran). The digest refreshes when an agent stops running.
 
-The header of either tab shows how many subagents the flow has and how many are running. The refresh control re-reads every agent's session projections.
+The header of either tab shows how many subagents the flow has and how many are running. The refresh control re-reads every agent's projections and digests.
 
 Design notes, including data sources, navigation, and states, live in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Data and limits
 
-Both tabs read only client-side session state that the browser has already loaded: the parent catalog of direct subagents, their turn timing, their token usage, the live session status table, and the session list. They issue no model request and store no state of their own.
+Both tabs read only session data the Host and browser already hold: the parent catalog of direct subagents, their turn timing, their token usage, the live session status table, the session list, and the bundle's own derived `agentFlowDigest` projection. They issue no model request and store no state of their own.
+
+The digest comes from a Host projection that folds each session's own log (input message, text answers, tool calls and results, turn endings). Its text fields are bounded: input to 700 characters and output to 900.
 
 - A subagent's task text is the durable creation label recorded by the delegation tool; when a child was created without one, its session title is shown instead.
 - External subagent tasks have no local conversation: their cards are not selectable destinations for a conversation and offer no **Open conversation** control.
@@ -32,4 +35,4 @@ Both tabs read only client-side session state that the browser has already loade
 
 ## Requirements
 
-DeepSeek Harness 0.3.0-rc.1 (declared in `engines.dsh`). The bundle depends only on the built-in web client (sessions, slots, locale, right sidebar); the optional open-beside action uses the built-in subagent chat tab when it is present.
+DeepSeek Harness 0.3.0-rc.1 (declared in `engines.dsh`). The bundle depends only on the built-in web client (sessions, slots, locale, right sidebar) and the built-in session projection service; the optional open-beside action uses the built-in subagent chat tab when it is present.

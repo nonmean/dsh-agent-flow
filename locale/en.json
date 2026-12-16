@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Agent flow",
-    "description": "Adds an Agent flow tab to the right sidebar that shows the main agent and every subagent of the current conversation, each with its task, status, duration, and token usage. Choosing a subagent redirects the pane to a detailed flow map of the connected tree, focused on that agent, where each card carries the full task and an Open conversation control. Open the overview from the Agent flow button in the session header, from the right sidebar guide, or from the add control in the sidebar tab strip. The plugin reads only session data that is already loaded in the browser and sends no model request.",
+    "description": "Adds an Agent flow tab to the right sidebar that shows the main agent and every subagent of the current conversation, each with its task, status, duration, and token usage. Choosing a subagent redirects the pane to a detailed flow map of the connected tree, focused on that agent, where each card carries the full task, a compact digest (input, output, quality, tools), and an Open conversation control. Open the overview from the Agent flow button in the session header, from the right sidebar guide, or from the add control in the sidebar tab strip. The plugin sends no model request; its Host half registers one derived session projection that folds each session's own log into the per-agent digest.",
     "detail": "docs/DETAIL.md"
   }
 }

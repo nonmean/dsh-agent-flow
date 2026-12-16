@@ -64,6 +64,27 @@ window.__ModuleLoader__.load({
       'state.error': 'Could not read the agent flow.',
       'state.unavailable': 'The agent flow is unavailable for this conversation.',
       'loading': 'Loading agents…',
+      'digest.input': 'Input',
+      'digest.output': 'Output',
+      'digest.quality': 'Quality',
+      'digest.tools': 'Tools',
+      'digest.noInput': 'No input recorded',
+      'digest.noOutput': 'No output yet',
+      'digest.noTools': 'No tool calls',
+      'digest.turns': '{count} turns',
+      'digest.turnOne': '{count} turn',
+      'digest.toolCalls': '{count} tool calls',
+      'digest.toolCallOne': '{count} tool call',
+      'digest.toolErrors': '{count} failed',
+      'outcome.completed': 'Completed',
+      'outcome.error': 'Failed',
+      'outcome.aborted': 'Stopped',
+      'outcome.blocked': 'Blocked',
+      'outcome.maxTokens': 'Token limit reached',
+      'outcome.interrupted': 'Interrupted',
+      'outcome.forked': 'Forked',
+      'outcome.running': 'Running',
+      'outcome.unknown': 'Unknown state',
       'metrics.tokens': '{value} tokens',
       'duration.hours': '{hours}h {minutes}m',
       'duration.minutes': '{minutes}m {seconds}s',
@@ -104,6 +125,27 @@ window.__ModuleLoader__.load({
       'state.error': '无法读取智能体流程。',
       'state.unavailable': '此对话的智能体流程暂不可用。',
       'loading': '正在加载智能体…',
+      'digest.input': '输入',
+      'digest.output': '输出',
+      'digest.quality': '质量',
+      'digest.tools': '工具',
+      'digest.noInput': '未记录输入',
+      'digest.noOutput': '暂无输出',
+      'digest.noTools': '无工具调用',
+      'digest.turns': '{count} 轮',
+      'digest.turnOne': '{count} 轮',
+      'digest.toolCalls': '{count} 次工具调用',
+      'digest.toolCallOne': '{count} 次工具调用',
+      'digest.toolErrors': '{count} 次失败',
+      'outcome.completed': '正常完成',
+      'outcome.error': '失败',
+      'outcome.aborted': '已停止',
+      'outcome.blocked': '被阻塞',
+      'outcome.maxTokens': '达到 token 上限',
+      'outcome.interrupted': '被中断',
+      'outcome.forked': '已分叉',
+      'outcome.running': '运行中',
+      'outcome.unknown': '未知状态',
       'metrics.tokens': '{value} 个 token',
       'duration.hours': '{hours} 小时 {minutes} 分',
       'duration.minutes': '{minutes} 分 {seconds} 秒',
@@ -199,6 +241,15 @@ window.__ModuleLoader__.load({
 .dsh-af-map-action { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 6px 0 9px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; transition: background 150ms ease, color 150ms ease, border-color 150ms ease; }
 @media (hover: hover) { .dsh-af-map-action:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l3); } }
 @media (prefers-reduced-motion: reduce) { .dsh-af-map-card, .dsh-af-map-root { animation: none; } .dsh-af-map-card[data-state='running']::after { animation: none; opacity: 0.4; transform: none; } .dsh-af-map-flow { animation: none; stroke-dasharray: none; stroke-opacity: 0.65; } .dsh-af-pill[data-state='running'] .dsh-af-pill-dot { animation: none; } }
+.dsh-af-digest { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding: 7px 9px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-bg-base) 45%, transparent); }
+.dsh-af-rootcard .dsh-af-digest { margin-top: 8px; }
+.dsh-af-digest-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 11px; line-height: 16px; }
+.dsh-af-digest-label { padding-top: 1px; color: var(--dsw-alias-label-tertiary); font-size: 10px; line-height: 15px; letter-spacing: 0.03em; text-transform: uppercase; }
+.dsh-af-digest-value { min-width: 0; color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere; }
+.dsh-af-digest-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.dsh-af-digest-output .dsh-af-digest-text { -webkit-line-clamp: 4; }
+.dsh-af-digest-quality { color: var(--dsw-alias-label-primary); }
+.dsh-af-digest-tools { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 `
 
     const buttonStyles = `
@@ -407,11 +458,12 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /** Every descendant id in the tree, in traversal order. */
+    /** Every local descendant id in the tree, in traversal order; external tasks have no Session. */
     function collectIds(nodes) {
       const ids = []
       const walk = (list) => {
         for (const node of list) {
+          if (node.external) continue
           ids.push(node.id)
           walk(node.children)
         }
@@ -518,20 +570,84 @@ window.__ModuleLoader__.load({
       return links
     }
 
-    /** Load the flow both tab bodies render, refreshing each agent's projections once per mount. */
+    /** Outcome kinds the digest can report, mapped to their copy keys. */
+    const OUTCOME_KEY = {
+      completed: 'outcome.completed',
+      error: 'outcome.error',
+      aborted: 'outcome.aborted',
+      blocked: 'outcome.blocked',
+      'max-tokens': 'outcome.maxTokens',
+      interrupted: 'outcome.interrupted',
+      forked: 'outcome.forked',
+      running: 'outcome.running',
+    }
+
+    /** Localized label for one turn outcome; unknown plugin kinds stay verbatim. */
+    function outcomeText(kind, t) {
+      if (typeof kind !== 'string' || kind === '') return t('outcome.unknown')
+      const key = OUTCOME_KEY[kind]
+      return key === undefined ? kind : t(key)
+    }
+
+    /**
+     * Load the flow both tab bodies render: session data, each agent's compact
+     * digest, and a reload for both. Digests are read again when an agent stops
+     * running, so a finished agent's final output replaces its partial one.
+     */
     function useFlowData(props) {
       const state = props.useSessions(value => value)
       const statuses = props.useSessionStatus(value => value)
       const actions = props.actions
       const flow = React.useMemo(() => buildFlow(state, props.sessionId, actions.parentOf, statuses), [state, statuses, props.sessionId, actions])
+      const ids = React.useMemo(() => [flow.rootId].concat(collectIds(flow.children)), [flow])
+      const idsKey = ids.join('|')
+      const idsRef = React.useRef(ids)
+      idsRef.current = ids
       const prepared = React.useRef(null)
       if (prepared.current === null) prepared.current = new Set()
       React.useEffect(() => {
-        const fresh = [flow.rootId].concat(collectIds(flow.children)).filter(id => !prepared.current.has(id))
+        const fresh = ids.filter(id => !prepared.current.has(id))
         for (const id of fresh) prepared.current.add(id)
         if (fresh.length > 0) actions.refresh(fresh)
-      }, [flow, actions])
-      return { state, flow }
+      }, [ids, actions])
+      const [digestRevision, setDigestRevision] = React.useState(0)
+      const [digests, setDigests] = React.useState({})
+      const wasRunning = React.useRef(null)
+      if (wasRunning.current === null) wasRunning.current = new Map()
+      React.useEffect(() => {
+        let stopped = false
+        const remember = (id, running) => {
+          const previous = wasRunning.current.get(id)
+          if (previous === true && running === false) stopped = true
+          wasRunning.current.set(id, running)
+        }
+        remember(flow.rootId, flow.rootRunning)
+        const walk = (nodes) => {
+          for (const node of nodes) {
+            remember(node.id, node.running)
+            walk(node.children)
+          }
+        }
+        walk(flow.children)
+        if (stopped) setDigestRevision(value => value + 1)
+      }, [flow])
+      React.useEffect(() => {
+        const controller = new AbortController()
+        let alive = true
+        Promise.resolve(actions.readDigests(ids, controller.signal)).then((result) => {
+          if (!alive || result === null || typeof result !== 'object') return
+          setDigests(previous => Object.assign({}, previous, result))
+        }, () => {})
+        return () => {
+          alive = false
+          controller.abort()
+        }
+      }, [idsKey, digestRevision, actions])
+      const reload = React.useCallback(() => {
+        actions.refresh(idsRef.current)
+        setDigestRevision(value => value + 1)
+      }, [actions])
+      return { state, flow, digests, reload }
     }
 
     /** One row's status word. */
@@ -578,8 +694,50 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Compact per-agent digest: input, output, quality, and tools. */
+    function renderDigest(digest, running, t) {
+      if (digest === null || digest === undefined || typeof digest !== 'object') return null
+      const inputText = typeof digest.input === 'string' && digest.input !== '' ? digest.input : t('digest.noInput')
+      const outputText = typeof digest.output === 'string' && digest.output !== '' ? digest.output : t('digest.noOutput')
+      const parts = [outcomeText(running ? 'running' : digest.outcome, t)]
+      if (typeof digest.turns === 'number' && digest.turns > 0) {
+        parts.push(digest.turns === 1 ? t('digest.turnOne', { count: 1 }) : t('digest.turns', { count: digest.turns }))
+      }
+      if (typeof digest.toolCalls === 'number' && digest.toolCalls > 0) {
+        parts.push(digest.toolCalls === 1 ? t('digest.toolCallOne', { count: 1 }) : t('digest.toolCalls', { count: digest.toolCalls }))
+      }
+      if (typeof digest.toolErrors === 'number' && digest.toolErrors > 0) {
+        parts.push(t('digest.toolErrors', { count: digest.toolErrors }))
+      }
+      const tools = Array.isArray(digest.tools) ? digest.tools : []
+      const toolsText = tools.length > 0
+        ? tools.map(row => String(row.name) + ' × ' + String(row.count)).join(' · ')
+        : t('digest.noTools')
+      const qualityTitle = typeof digest.error === 'string' && digest.error !== '' ? parts.join(' · ') + ' — ' + digest.error : undefined
+      return h('div', { className: 'dsh-af-digest' },
+        h('div', { className: 'dsh-af-digest-row' },
+          h('span', { className: 'dsh-af-digest-label' }, t('digest.input')),
+          h('div', { className: 'dsh-af-digest-value' },
+            h('span', { className: 'dsh-af-digest-text', title: inputText }, inputText)),
+        ),
+        h('div', { className: 'dsh-af-digest-row' },
+          h('span', { className: 'dsh-af-digest-label' }, t('digest.output')),
+          h('div', { className: 'dsh-af-digest-value dsh-af-digest-output' },
+            h('span', { className: 'dsh-af-digest-text', title: outputText }, outputText)),
+        ),
+        h('div', { className: 'dsh-af-digest-row' },
+          h('span', { className: 'dsh-af-digest-label' }, t('digest.quality')),
+          h('div', { className: 'dsh-af-digest-value dsh-af-digest-quality', title: qualityTitle }, parts.join(' · ')),
+        ),
+        h('div', { className: 'dsh-af-digest-row' },
+          h('span', { className: 'dsh-af-digest-label' }, t('digest.tools')),
+          h('div', { className: 'dsh-af-digest-value dsh-af-digest-tools', title: toolsText }, toolsText),
+        ),
+      )
+    }
+
     /** The main-agent card shared by both tabs. */
-    function rootCard(flow, t, className, selected, extra) {
+    function rootCard(flow, t, className, selected, extra, digest) {
       const rootTask = (flow.rootRow !== undefined && (flow.rootRow.title || flow.rootRow.displayTitle)) || t('root.untitled')
       const rootMetrics = [
         flow.rootRunning ? t('status.running') : t('status.inactive'),
@@ -594,6 +752,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-af-cap' }, t('root.label')),
         h('div', { className: 'dsh-af-roottask', title: rootTask }, rootTask),
         h('div', { className: 'dsh-af-metrics' }, rootMetrics),
+        digest === null || digest === undefined ? null : renderDigest(digest, flow.rootRunning, t),
       )
     }
 
@@ -657,7 +816,7 @@ window.__ModuleLoader__.load({
     function AgentFlowPanel(props) {
       const t = props.t
       const actions = props.actions
-      const { state, flow } = useFlowData(props)
+      const { state, flow, reload } = useFlowData(props)
       const tabInfo = props.useTabInfo()
       const now = useNow(flow.rootRunning || flow.runningCount > 0)
       const openMap = (focusId) => {
@@ -689,20 +848,20 @@ window.__ModuleLoader__.load({
               className: 'dsh-af-icon-button',
               title: t('action.refresh'),
               'aria-label': t('action.refresh'),
-              onClick: () => { actions.refresh([flow.rootId].concat(collectIds(flow.children))) },
+              onClick: reload,
             }, h(RefreshIcon, { size: 14 })),
           ),
           rootCard(flow, t),
           flow.children.length > 0
             ? h('div', { className: 'dsh-af-children dsh-af-top', role: 'tree', 'aria-label': t('panel.aria') },
               flow.children.map(node => renderCompactNode(node, t, now, actions, openMap, 1)))
-            : renderEmpty(t, state, flow.rootId, () => { actions.refresh([flow.rootId]) }),
+            : renderEmpty(t, state, flow.rootId, reload),
         ),
       )
     }
 
     /** One map card and its nested descendants. */
-    function renderMapNode(node, t, now, actions, selectedId, onSelect, selectedRef, order) {
+    function renderMapNode(node, t, now, actions, selectedId, onSelect, selectedRef, order, digests) {
       const metrics = metricsOf(node, t, now)
       const statusText = statusTextOf(node, t)
       const modeText = t('mode.' + (MODE_KEY[node.mode] || 'unknown'))
@@ -721,7 +880,7 @@ window.__ModuleLoader__.load({
       const select = () => { onSelect(node.id) }
       const childrenBlock = node.children.length > 0
         ? h('div', { className: 'dsh-af-map-children' },
-          node.children.map(child => renderMapNode(child, t, now, actions, selectedId, onSelect, selectedRef, order)))
+          node.children.map(child => renderMapNode(child, t, now, actions, selectedId, onSelect, selectedRef, order, digests)))
         : null
       return h('div', {
         key: node.id,
@@ -760,6 +919,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'dsh-af-map-task' }, node.task),
         foot.length > 0 ? h('div', { className: 'dsh-af-map-foot' }, foot) : null,
+        node.external ? null : renderDigest(digests === undefined ? undefined : digests[node.id], node.running, t),
         ),
         node.external ? null : h('div', { className: 'dsh-af-map-actions' },
           h('button', {
@@ -778,7 +938,7 @@ window.__ModuleLoader__.load({
     function AgentFlowMapPanel(props) {
       const t = props.t
       const actions = props.actions
-      const { state, flow } = useFlowData(props)
+      const { state, flow, digests, reload } = useFlowData(props)
       const tabInfo = props.useTabInfo()
       const navigation = tabInfo.tab.navigation
       const focus = readFocus(navigation.params)
@@ -821,7 +981,7 @@ window.__ModuleLoader__.load({
               className: 'dsh-af-icon-button',
               title: t('action.refresh'),
               'aria-label': t('action.refresh'),
-              onClick: () => { actions.refresh([flow.rootId].concat(collectIds(flow.children))) },
+              onClick: reload,
             }, h(RefreshIcon, { size: 14 })),
           ),
           h('div', { className: 'dsh-af-count', style: { padding: '0 2px 10px' } }, countText),
@@ -839,11 +999,11 @@ window.__ModuleLoader__.load({
               'data-af-node': flow.rootId,
               'data-af-parent': '',
               'data-af-state': flow.rootRunning ? 'running' : 'idle',
-            }),
+            }, digests[flow.rootId]),
             flow.children.length > 0
               ? h('div', { className: 'dsh-af-map-children dsh-af-map-tree' },
-                flow.children.map(node => renderMapNode(node, t, now, actions, selectedId, setSelectedId, selectedRef, order)))
-              : renderEmpty(t, state, flow.rootId, () => { actions.refresh([flow.rootId]) }),
+                flow.children.map(node => renderMapNode(node, t, now, actions, selectedId, setSelectedId, selectedRef, order, digests)))
+              : renderEmpty(t, state, flow.rootId, reload),
           ),
         ),
       )
@@ -871,7 +1031,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'sessions', 'sidebarRight', 'sidebarRightTabs', 'uiSession', 'uiSession.sessionStatus', 'uiWorkspace'],
+      inject: ['slots', 'locale', 'sessions', 'sidebarRight', 'sidebarRightTabs', 'uiSession', 'uiSession.sessionStatus', 'uiWorkspace', 'remote', 'remote.session'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'agent-flow: dictionaries')
         const t = ctx.locale.bind(NS)
@@ -883,6 +1043,22 @@ window.__ModuleLoader__.load({
         const actions = {
           parentOf: id => ctx.sessions.subagentAddress(id),
           refresh: (ids) => { readProjections(ids) },
+          readDigests: async (ids, signal) => {
+            const found = {}
+            await Promise.all(ids.map(async (id) => {
+              try {
+                const result = await ctx.remote.session.projections({ sessionId: id }, signal)
+                if (result === null || result === undefined || result.ok !== true) return
+                const value = result.value
+                if (value === null || value === undefined || value.kind !== 'sequenced' || value.values === null || typeof value.values !== 'object') return
+                const digest = value.values.agentFlowDigest
+                if (digest !== null && typeof digest === 'object') found[id] = digest
+              } catch (error) {
+                // A cancelled or unavailable read leaves the row without a digest.
+              }
+            }))
+            return found
+          },
           openNode: (node) => {
             if (node.external) return
             const address = { parentSessionId: node.parentId, childSessionId: node.id, mode: node.mode }

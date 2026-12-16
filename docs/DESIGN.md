@@ -6,7 +6,7 @@ This document describes how the `@local/agent-flow` bundle is built: which DeepS
 
 Show, beside a conversation, which agents produced it: the main agent and the subagents it delegated to, each with the task it was given and enough measurement to tell what is happening now and what it cost.
 
-The feature is a view over existing session data. It adds no model-facing input, no tools, and no stored state.
+The feature is a view over existing session data and one derived Host projection. It adds no model-facing input, no tools, and no plugin-owned storage beyond that projection's derived cache.
 
 ## Surfaces
 
@@ -17,6 +17,7 @@ The feature is a view over existing session data. It adds no model-facing input,
 | `sidebar.right.pane.tab` key `@local/agent-flow-map` | keyed slot body | The detailed flow-map tab (`agent-flow-map`): the connected tree with full task text and per-agent actions. |
 | `sidebar.right.pane.tab.title` | not registered | The chip uses the title captured by the tab registry (`Agent flow`, `Flow map`). |
 | Right-sidebar guide entry | `guide` on the overview type, order 40 | Discoverability in the guide page and its More menu. |
+| `sessionProjections` key `agentFlowDigest` (Host) | wire projection, `summary: false` | Per-agent digest folded from the session's own log: input, output, turn outcome, tool use. |
 
 Both tabs live in the right sidebar, so they stay visible beside Chat and Trajectory, which are shared views of the conversation.
 
@@ -41,7 +42,7 @@ header button / guide ──▶ overview tab
 
 ## Data
 
-Everything is read from client state the browser already holds; nothing is fetched for the plugin itself and no projection is added.
+The tabs read client state the browser already holds and one digest projection served by the bundle's Host half. Before the digest existed, nothing was fetched for the plugin itself; now each agent's digest is read on demand (see below).
 
 | Source | Read through | Used for |
 | --- | --- | --- |
@@ -51,6 +52,7 @@ Everything is read from client state the browser already holds; nothing is fetch
 | `subagentTiming` projection | the child's summary `projectionValues.subagentTiming` | Accumulated turn duration, open-turn bounds, and `lastTurnCompleted`. |
 | `tokenUsage` projection | the summary `projectionValues.tokenUsage` | Sum of the four durable provider-usage buckets. |
 | Session title | the summary `title` / `displayTitle` | Main-agent card title, and the task fallback for children without a creation label. |
+| `agentFlowDigest` projection | `ctx.remote.session.projections({ sessionId })` | Compact digest: input, output, outcome, turns, tool calls and errors, tool counts. |
 
 ### Building the tree
 
@@ -60,15 +62,18 @@ Everything is read from client state the browser already holds; nothing is fetch
 2. **Depth-first traversal** from the root through each held catalog, marking visited ids so a fork or a malformed catalog cannot loop. External children are leaves.
 3. **Per-node facts:** live/fallback running state, `completed` from the timing projection, tokens, timing, and `isCurrent` for the session that owns the sidebar.
 
-`useFlowData` also schedules one `ctx.sessions.refreshProjections(id)` per agent per mount, tracked in a `useRef`, so a catalog that was never loaded appears after the first pass. A failed read surfaces as the projection's `error` state and is retried by the user.
+`useFlowData` also schedules one `ctx.sessions.refreshProjections(id)` per local agent per mount, tracked in a `useRef`, so a catalog that was never loaded appears after the first pass. External tasks have no Session and are skipped. A failed read surfaces as the projection's `error` state and is retried by the user.
+
+Each local agent's digest is read with `ctx.remote.session.projections({ sessionId }, signal)` into component state, one read per agent when the agent set changes, when the user refreshes, and when an agent stops running. The request is aborted when the tab body unmounts or the agent set changes.
 
 ### Live updates
 
-Duration text repaints once a second while anything runs (`useNow`); the interval is removed when nothing runs. Running/completed changes come from the status and session-list subscriptions, not from polling.
+Duration text repaints once a second while anything runs (`useNow`); the interval is removed when nothing runs. Running/completed changes come from the status and session-list subscriptions, not from polling. When an agent's running state flips from true to false, `useFlowData` re-reads the digests so the finished agent's final output replaces its partial one.
 
 ## Rendering
 
 - **Overview** — a main-agent card (`MAIN AGENT` caption, conversation title, status, tokens) above a `role="tree"` of `treeitem` rows. A row shows the task as its primary line, with the agent name, `Current` marker, mode chip, duration, and tokens beneath it; status sits at the right of the task line.
+- **Per-agent digest** — each map card (and the map's main-agent card) shows the digest under its foot: **Input** (first direct task message, clipped to 3 lines), **Output** (latest text answer, clipped to 4 lines), **Quality** (last turn outcome, turns, tool calls, failed tool calls), and **Tools** (name × count, top eight). Full text is in the row's `title`. The overview tab stays compact and does not show digests.
 - **Map** — the same root card, then the connected tree on a dotted canvas. A measured SVG layer draws one rounded rail connector per card from its parent and follows wrapping tasks, fonts, and resizes; links to running agents carry moving dashes. Each card has a state-tinted icon orb and accent bar, the agent name and status pill, the full task, mode/duration/tokens, the child count, and an `Open conversation` button for local agents. Running cards get an accent glow and a slow sheen, completed cards a success tint, and cards rise in with a short stagger. Cards are selectable buttons; the focused card is outlined with the accent color and marked `aria-pressed`.
 - Both tabs use one `<style>` element rendered by the component, class prefix `dsh-af-`, and only `--dsw-alias-*` / `--dsw-font-*` / `--dsw-focus-ring-*` tokens. No Harness Client package is imported; React comes from the browser module table.
 - Copy is registered in the `agentFlow` locale namespace in English and Chinese. Durations, statuses, modes, and empty/error text are localized with `{placeholders}`.
@@ -86,18 +91,29 @@ Duration text repaints once a second while anything runs (`useNow`); the interva
 
 ## Lifecycle
 
-All registrations sit on the plugin's own context: `ctx.effect` owns the locale dictionary, the two tab types, and the type registration; `ctx.slots.inject` owns the two tab bodies and the header control, so they disappear when the sidebar slot declaration collapses. Disabling the bundle removes the header button, the guide entry, and both bodies; an already-open tab shows the sidebar's “nothing can view this” notice. No timers, listeners, or DOM nodes are left behind.
+All registrations sit on the plugin's own context: `ctx.effect` owns the locale dictionary, the two tab types, and the type registration; `ctx.slots.inject` owns the two tab bodies and the header control, so they disappear when the sidebar slot declaration collapses. The Host half registers `agentFlowDigest` on the plugin's context through `ctx.sessionProjections.register`, so disabling the bundle releases the projection and its checkpoints stop being maintained. Disabling the bundle removes the header button, the guide entry, both bodies, and the digest; an already-open tab shows the sidebar's “nothing can view this” notice. No timers, listeners, or DOM nodes are left behind.
+
+### Per-agent digest
+
+The Host projection lives in `index.js`. Its state is plain JSON with `stateVersion: 1`: the inherited prefix length, input text, latest output text, closed-turn count, tool-call and tool-error counts, tool-name counts, last outcome, and last turn error. `init` records the Session's fork-inherited prefix and `apply` ignores events at or before it, so a fork child's digest covers only its own work.
+
+- **Input** is the first own `user/message` whose source kind is `user` or `agent-message` (injected context and runtime notices are skipped). The relay heading an agent message carries (`Agent <name> sent a message: `) is removed. Clipped to 700 characters.
+- **Output** is the text of the latest own `assistant/message` with non-empty text (tool-call-only messages are ignored). Clipped to 900 characters.
+- **Quality** derives from the last `turn/end` reason (`completed`, `error`, `aborted`, `blocked`, `max-tokens`, `interrupted`, `forked`; unknown plugin kinds are shown verbatim), plus closed-turn count, tool calls, and failed tool results (`error` present or `message.isError`). The latest turn error message is clipped to 300 characters and shown in the quality row's tooltip.
+- **Tools** counts `tool/call` events by name (16 distinct names kept, the rest grouped as `other`), sorted by count.
+- The wire view is a stable object keyed by its JSON signature, and `summary: false` keeps the digest out of session-list summaries. It is served by the session-projections service and read on demand by the Client.
 
 ## Constraints
 
 - No model request, tool, command, or session event is added.
-- No plugin-owned persistence: the sidebar stores the tab choice per session, as it does for any page tab.
+- The only derived data is the togglable `agentFlowDigest` projection; its state is cached by DeepSeek Harness's projection cache like any other projection, not by a plugin store. The sidebar stores the tab choice per session, as it does for any page tab.
 - The tabs belong to one conversation; switching the main conversation shows that conversation's sidebar layout.
 - External tasks have no local session, so their rows are not clickable and offer no conversation.
 
 ## Verification
 
-- A headless React render of the production components with a five-session fixture (nested grandchild, external task, running/completed states, external focus) checks registration, both tab bodies, tree/level semantics, selection, empty/loading/error states, and localized durations.
+- The Host projection is exercised directly in Node with synthetic event logs: inherited-prefix exclusion, user and agent-message input, injected-context skipping, relay-heading stripping, assistant text selection, tool counting and errors, turn outcomes, malformed-state recovery, and stable view references.
+- A headless React render of the production components with a five-session fixture (nested grandchild, external task, running/completed states, external focus, digest fixtures) checks registration, both tab bodies, tree/level semantics, selection, empty/loading/error states, localized durations, and the digest rows on the main-agent card and local map cards (external tasks show none).
 - Map connectors, selection, resize reflow, and reduced-motion behavior were checked in headless Chrome against a standalone page carrying the host theme tokens, in light and dark themes. The running-link dash animation and card entrance are CSS only.
 - Manifest, locale JSON, JavaScript syntax, and both SVGs are validated.
 - The bundle is installed in the `web` profile; the plugin row reports `active` and recomposition reports `applied` with no warnings.
@@ -108,3 +124,4 @@ All registrations sit on the plugin's own context: `ctx.effect` owns the locale 
 - Only agents that are reachable from the loaded catalogs are shown; a session that was never loaded appears after its parent's catalog refresh.
 - Task text is the durable creation label (or the title fallback); the plugin does not reconstruct the full prompt.
 - The map is a vertical tree, not a free-form graph: it favors narrow sidebars over a canvas that needs horizontal scrolling.
+- Digest text is clipped and summarised: input is the first direct task, output is the last text answer, and verification is represented by outcome and tool usage rather than a semantic quality judgement. A session's model route and per-tool arguments are not included.

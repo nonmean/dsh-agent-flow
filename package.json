@@ -2,7 +2,7 @@
   "name": "@local/agent-flow",
   "version": "0.1.0",
   "private": true,
-  "description": "Right-sidebar agent flow panel: the main agent and its subagents, with task, status, duration, and token usage.",
+  "description": "Right-sidebar agent flow panel and detailed flow map: main agent and subagents with task, status, duration, tokens, and a compact per-agent digest (input, output, quality, tools).",
   "type": "module",
   "exports": {
     ".": "./index.js",
