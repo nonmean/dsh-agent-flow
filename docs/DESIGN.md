@@ -117,7 +117,8 @@ The Host projection lives in `index.js`. Its state is plain JSON with `stateVers
 - Map connectors, selection, resize reflow, and reduced-motion behavior were checked in headless Chrome against a standalone page carrying the host theme tokens, in light and dark themes. The running-link dash animation and card entrance are CSS only.
 - Manifest, locale JSON, JavaScript syntax, and both SVGs are validated.
 - The bundle is installed in the `web` profile; the plugin row reports `active` and recomposition reports `applied` with no warnings.
-- **Not verified here:** the tabs inside the running application. The standalone render confirms structure and styling with the host tokens; the live slot layout and redirect still need a visual pass.
+- **Nested delegation, live:** with the profile's **Plugins → Subagent → Limits → Maximum recursion depth** raised from the default `1` to `2`, a root-delegated `dummy-l1` spawned its own child `dummy-l2`, which answered `L2-OK — spawned by dummy-l1`. `list_agents` then reported the nested entry `dummy-l1/dummy-l2`, confirming that the catalog the map walks can contain a second level. Raising the depth changes the profile for every session; the plugin does not change it.
+- **Not verified here:** the tabs inside the running application. The standalone render confirms structure and styling with the host tokens, and the nested agent tree was confirmed through the agent list, but the live slot layout, nested connector, and redirect still need a visual pass in the browser.
 
 ## Known limitations
 
@@ -125,3 +126,4 @@ The Host projection lives in `index.js`. Its state is plain JSON with `stateVers
 - Task text is the durable creation label (or the title fallback); the plugin does not reconstruct the full prompt.
 - The map is a vertical tree, not a free-form graph: it favors narrow sidebars over a canvas that needs horizontal scrolling.
 - Digest text is clipped and summarised: input is the first direct task, output is the last text answer, and verification is represented by outcome and tool usage rather than a semantic quality judgement. A session's model route and per-tool arguments are not included.
+- A second agent level exists only while the profile's Subagent **Maximum recursion depth** is at least 2; the map renders whatever levels the catalogs expose.

@@ -31,6 +31,7 @@ The digest comes from a Host projection that folds each session's own log (input
 - A subagent's task text is the durable creation label recorded by the delegation tool; when a child was created without one, its session title is shown instead.
 - External subagent tasks have no local conversation: their cards are not selectable destinations for a conversation and offer no **Open conversation** control.
 - Subagents are discovered from the sessions this browser has seen. A child that was never loaded appears after the first refresh of its parent catalog.
+- Nested subagents appear only when the profile allows a second delegation level (**Plugins → Subagent → Limits → Maximum recursion depth**, at least `2`). The shipped default of `1` lets the main agent delegate but keeps every subagent a leaf, so the grandchild path needs that setting raised.
 - The tabs belong to one conversation. Navigating the main conversation to another session shows that session's own sidebar layout.
 
 ## Requirements
