@@ -167,7 +167,7 @@ window.__ModuleLoader__.load({
     }
 
     const panelStyles = `
-.dsh-af-root { box-sizing: border-box; height: 100%; overflow: auto; padding: 14px 14px 28px; font: inherit; color: var(--dsw-alias-label-primary); }
+.dsh-af-root { box-sizing: border-box; height: 100%; overflow: auto; padding: 14px 14px 28px; font: inherit; color: var(--dsw-alias-label-primary); container-type: inline-size; }
 .dsh-af-head { display: flex; align-items: center; gap: 6px; padding: 0 2px 10px; }
 .dsh-af-count { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
 .dsh-af-icon-button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 28px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; }
@@ -291,6 +291,53 @@ window.__ModuleLoader__.load({
 .dsh-af-map-card[data-heat='1'] .dsh-af-map-foot .dsh-af-metrics, .dsh-af-row[data-heat='1'] .dsh-af-metrics { color: var(--dsw-alias-state-warn-primary); }
 .dsh-af-map-card[data-heat='2'] .dsh-af-map-foot .dsh-af-metrics, .dsh-af-row[data-heat='2'] .dsh-af-metrics { color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, var(--dsw-alias-state-error-primary)); }
 .dsh-af-map-card[data-heat='3'] .dsh-af-map-foot .dsh-af-metrics, .dsh-af-row[data-heat='3'] .dsh-af-metrics { color: var(--dsw-alias-state-error-primary); }
+.dsh-af-frame { min-width: 0; }
+.dsh-af-root[data-fullscreen='true'] { padding: 28px 32px 56px; }
+.dsh-af-root[data-fullscreen='true'] .dsh-af-frame { max-width: 1080px; margin: 0 auto; }
+@container (min-width: 820px) {
+  .dsh-af-map-head { gap: 10px; padding-bottom: 16px; }
+  .dsh-af-back { height: 32px; font-size: 13px; }
+  .dsh-af-icon-button { width: 32px; height: 32px; }
+  .dsh-af-map-title { font-size: 16px; line-height: 24px; }
+  .dsh-af-count { font-size: 13px; line-height: 20px; }
+  .dsh-af-legend { margin-bottom: 14px; font-size: 11px; line-height: 16px; }
+  .dsh-af-legend-swatch { width: 14px; height: 8px; }
+  .dsh-af-rootcard { padding: 14px 16px; border-radius: 12px; }
+  .dsh-af-cap { font-size: 11px; line-height: 16px; }
+  .dsh-af-rootcard .dsh-af-roottask { font-size: 16px; line-height: 24px; }
+  .dsh-af-map-root .dsh-af-roottask { font-size: 18px; line-height: 26px; }
+  .dsh-af-rootcard .dsh-af-metrics { font-size: 12px; line-height: 18px; }
+  .dsh-af-row { gap: 4px; padding: 9px 11px; }
+  .dsh-af-rowhead { gap: 9px; }
+  .dsh-af-dot { width: 8px; height: 8px; margin-top: 6px; }
+  .dsh-af-task { font-size: 14px; line-height: 21px; }
+  .dsh-af-status { font-size: 12px; line-height: 18px; }
+  .dsh-af-meta { gap: 3px 8px; font-size: 12px; line-height: 18px; }
+  .dsh-af-name { font-size: 13px; line-height: 18px; }
+  .dsh-af-mode { font-size: 11px; line-height: 17px; }
+  .dsh-af-map-card { gap: 6px; padding: 12px 16px 12px 18px; }
+  .dsh-af-map-select { gap: 6px; }
+  .dsh-af-map-toprow { gap: 8px; }
+  .dsh-af-map-toprow .dsh-af-name { font-size: 14px; line-height: 20px; }
+  .dsh-af-map-task { font-size: 14px; line-height: 21px; }
+  .dsh-af-map-foot { gap: 4px 9px; font-size: 12px; line-height: 18px; }
+  .dsh-af-map-count { font-size: 11px; line-height: 16px; }
+  .dsh-af-map-actions { margin-top: 4px; padding-left: 32px; }
+  .dsh-af-map-action { height: 28px; padding: 0 8px 0 11px; font-size: 12px; line-height: 18px; }
+  .dsh-af-pill { padding: 2px 9px 2px 8px; font-size: 11px; line-height: 17px; }
+  .dsh-af-orb { width: 24px; height: 24px; border-radius: 8px; }
+  .dsh-af-digest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; }
+  .dsh-af-rootcard .dsh-af-digest { margin-top: 10px; }
+  .dsh-af-digest-row { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; font-size: 12px; line-height: 18px; }
+  .dsh-af-digest-label { font-size: 11px; line-height: 16px; }
+  .dsh-af-digest-text { -webkit-line-clamp: 4; }
+  .dsh-af-digest-output .dsh-af-digest-text { -webkit-line-clamp: 5; }
+  .dsh-af-digest-tools-row { grid-column: 1 / -1; }
+  .dsh-af-check { font-size: 12px; line-height: 18px; }
+  .dsh-af-check-mark { font-size: 11px; }
+  .dsh-af-empty { padding: 24px 8px; font-size: 14px; line-height: 22px; }
+  .dsh-af-empty-body { font-size: 13px; line-height: 20px; }
+}
 `
 
     const buttonStyles = `
@@ -532,6 +579,13 @@ window.__ModuleLoader__.load({
       }
       walk(nodes)
       return ids
+    }
+
+    /** Whether the tab is displayed in the right sidebar's fullscreen presentation. */
+    function fullscreenOf(tabInfo) {
+      return tabInfo !== null && tabInfo !== undefined
+        && tabInfo.sidebar !== null && tabInfo.sidebar !== undefined
+        && tabInfo.sidebar.fullscreen === true
     }
 
     /** The one-shot focus the map tab was opened with, when it is a Session id. */
@@ -816,7 +870,7 @@ window.__ModuleLoader__.load({
                 })
           ),
         ),
-        h('div', { className: 'dsh-af-digest-row' },
+        h('div', { className: 'dsh-af-digest-row dsh-af-digest-tools-row' },
           h('span', { className: 'dsh-af-digest-label' }, t('digest.tools')),
           h('div', { className: 'dsh-af-digest-value dsh-af-digest-tools', title: toolsText }, toolsText),
         ),
@@ -907,6 +961,7 @@ window.__ModuleLoader__.load({
       const actions = props.actions
       const { state, flow, reload } = useFlowData(props)
       const tabInfo = props.useTabInfo()
+      const fullscreen = fullscreenOf(tabInfo)
       const now = useNow(flow.rootRunning || flow.runningCount > 0)
       const openMap = (focusId) => {
         tabInfo.tab.actions.openTab(MAP_KIND, focusId === undefined
@@ -922,7 +977,8 @@ window.__ModuleLoader__.load({
         : rootPhase === 'ready' ? t('count.none') : ''
       return h(React.Fragment, null,
         h('style', { key: 'agent-flow-styles' }, panelStyles),
-        h('section', { className: 'dsh-af-root', 'aria-label': t('panel.aria') },
+        h('section', { className: 'dsh-af-root', 'aria-label': t('panel.aria'), 'data-fullscreen': fullscreen ? 'true' : undefined },
+          h('div', { className: 'dsh-af-frame' },
           h('div', { className: 'dsh-af-head' },
             h('span', { className: 'dsh-af-count' }, countText),
             h('button', {
@@ -945,6 +1001,7 @@ window.__ModuleLoader__.load({
             ? h('div', { className: 'dsh-af-children dsh-af-top', role: 'tree', 'aria-label': t('panel.aria') },
               flow.children.map(node => renderCompactNode(node, t, now, actions, openMap, 1)))
             : renderEmpty(t, state, flow.rootId, reload),
+          ),
         ),
       )
     }
@@ -1032,6 +1089,7 @@ window.__ModuleLoader__.load({
       const actions = props.actions
       const { state, flow, digests, reload } = useFlowData(props)
       const tabInfo = props.useTabInfo()
+      const fullscreen = fullscreenOf(tabInfo)
       const navigation = tabInfo.tab.navigation
       const focus = readFocus(navigation.params)
       const [selectedId, setSelectedId] = React.useState(focus)
@@ -1061,7 +1119,8 @@ window.__ModuleLoader__.load({
         : rootPhase === 'ready' ? t('count.none') : ''
       return h(React.Fragment, null,
         h('style', { key: 'agent-flow-styles' }, panelStyles),
-        h('section', { className: 'dsh-af-root', 'aria-label': t('map.aria') },
+        h('section', { className: 'dsh-af-root', 'aria-label': t('map.aria'), 'data-fullscreen': fullscreen ? 'true' : undefined },
+          h('div', { className: 'dsh-af-frame' },
           h('div', { className: 'dsh-af-map-head' },
             h('button', {
               type: 'button',
@@ -1104,6 +1163,7 @@ window.__ModuleLoader__.load({
               ? h('div', { className: 'dsh-af-map-children dsh-af-map-tree' },
                 flow.children.map(node => renderMapNode(node, t, now, actions, selectedId, setSelectedId, selectedRef, order, digests)))
               : renderEmpty(t, state, flow.rootId, reload),
+          ),
           ),
         ),
       )
